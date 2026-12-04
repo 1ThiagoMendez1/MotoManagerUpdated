@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { LIFETIME_SOURCE_PLAN } from '@/lib/constants/lifetime-source-plan';
 import { analyticsClientIp } from '@/lib/analytics/web-http';
 import { LIFETIME_CHECKOUT_COOKIE, lifetimeBuyerSchema, lifetimeReferencePattern } from '@/lib/payments/lifetime-shared';
 import { applyLifetimeTransaction, checkoutForLifetimeOrder, createLifetimeCheckout, lifetimeBrowserHash, lifetimeCheckoutReady, lifetimeOrigin, lifetimeReceipt, lifetimeRpc, newLifetimeBrowser, type LifetimeOrder } from '@/lib/payments/lifetime-checkout';
@@ -50,6 +51,6 @@ export async function GET(request: NextRequest) {
       if (verified.reference !== reference) return json({ error: 'El pago no corresponde a esta compra.' }, 400);
       return json({ receipt: await applyLifetimeTransaction(verified) });
     }
-    return json({ receipt: lifetimeReceipt(order), ...(order.status === 'CREATED' && lifetimeCheckoutReady() ? { checkout: checkoutForLifetimeOrder(order) } : {}) });
+    return json({ receipt: lifetimeReceipt(order), ...(order.status === 'CREATED' && Number(order.amount_in_cents) === LIFETIME_SOURCE_PLAN.amountInCents && lifetimeCheckoutReady() ? { checkout: checkoutForLifetimeOrder(order) } : {}) });
   } catch { return json({ error: 'No pudimos confirmar el estado. Conserva el comprobante y vuelve a verificar sin pagar otra vez.' }, 503); }
 }

@@ -47,7 +47,7 @@ export async function createLifetimeCheckout(buyer: LifetimeBuyer, browser: stri
     reference: 'MM-LIFE-' + randomBytes(16).toString('hex'), browserHash: lifetimeBrowserHash(browser),
     requestHash: createHmac('sha256', config.integritySecret).update('lifetime-request:' + ip).digest('hex') });
   if (order.error === 'limited') return { limited: true as const };
-  if (!lifetimeReferencePattern.test(order.reference) || Number(order.amount_in_cents) !== LIFETIME_SOURCE_PLAN.amountInCents || order.currency !== 'COP')
+  if (!lifetimeReferencePattern.test(order.reference) || ![LIFETIME_SOURCE_PLAN.amountInCents, 2_500_000_000].includes(Number(order.amount_in_cents)) || order.currency !== 'COP')
     throw new Error('No pudimos confirmar el valor de esta compra. Intenta nuevamente.');
   const receipt = lifetimeReceipt(order);
   if (['APPROVED', 'PENDING'].includes(order.status)) return { receipt };
