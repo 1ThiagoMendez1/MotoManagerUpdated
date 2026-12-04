@@ -6,6 +6,12 @@ import { isTrialReviewRequestAllowed, TRIAL_REVIEW_PATH } from '@/lib/trial-revi
 import { PUBLIC_LEGAL_PATHS } from '@/lib/legal-paths'
 
 export async function middleware(request: NextRequest) {
+  if (request.nextUrl.pathname === '/compra-vitalicio' &&
+    [request.headers.get('host'), request.headers.get('x-forwarded-host')].some(host => host?.toLowerCase() === 'www.motomanager.com.co')) {
+    return NextResponse.redirect(new URL('/compra-vitalicio' + request.nextUrl.search, 'https://motomanager.com.co'));
+  }
+  // This standalone purchase/receipt does not grant hosted workshop access.
+  if (['/compra-vitalicio', '/api/lifetime/checkout'].includes(request.nextUrl.pathname)) return NextResponse.next();
   // Legal notices stay readable with no login, including expired or restricted sessions.
   if (PUBLIC_LEGAL_PATHS.some(path => path === request.nextUrl.pathname)) return NextResponse.next();
 

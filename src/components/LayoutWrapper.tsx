@@ -36,6 +36,7 @@ export function LayoutWrapper({ children, header, sidebar, footer, workshopSlug,
     pathname === '/login' || 
     pathname === '/register-workshop' || 
     pathname === '/prueba-gratis' ||
+    pathname === '/compra-vitalicio' ||
     pathname === '/' || 
     pathname === '/change-password' || 
     pathname === '/no-workshop' || 

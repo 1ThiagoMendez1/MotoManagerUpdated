@@ -248,7 +248,16 @@ export default async function AdminPage({
     })(),
   }));
   const verifiedIds = new Set(verifiedTransactions.map((tx: any) => tx.wompi_transaction_id).filter(Boolean));
-  const normalizedTransactions = [...verifiedTransactions, ...legacyTransactions.filter(tx => !verifiedIds.has(tx.wompi_transaction_id))]
+  const { data: lifetimeHistory, error: lifetimeError } = await adminSupabase.rpc('lifetime_source_checkout', { p_action: 'list', p_data: {} });
+  if (lifetimeError) console.error('Error loading lifetime purchases:', lifetimeError.code);
+  const lifetimeTransactions = (Array.isArray(lifetimeHistory) ? lifetimeHistory : []).map((order: any) => ({
+    id: order.reference, workshop_id: null, wompi_transaction_id: order.transaction_id,
+    amount: Number(order.amount_in_cents) / 100, status: order.status === 'CREATED' ? 'PENDING' : order.status,
+    payment_method_type: order.payment_method_type || 'Wompi', created_at: order.created_at,
+    plan: 'lifetime-source', cycle: 'once', workshop: { name: order.company || 'Compra de código fuente' }, owner: order.customer_name,
+    contact_email: order.customer_email, contact_phone: order.customer_phone,
+  }));
+  const normalizedTransactions = [...lifetimeTransactions, ...verifiedTransactions, ...legacyTransactions.filter(tx => !verifiedIds.has(tx.wompi_transaction_id))]
     .sort((a,b) => Date.parse(b.created_at)-Date.parse(a.created_at));
 
   const txApproved = normalizedTransactions.filter(t => t.status === 'APPROVED').length;

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ArrowRight, Check, ShieldCheck } from 'lucide-react';
 import { getPlanLimits } from '@/lib/constants/plans';
+import { LifetimeSourcePlan } from './LifetimeSourcePlan';
 
 const formatCOP = (amount: number) =>
   new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(amount);
@@ -123,6 +124,7 @@ export function LandingPricing({ plans, onSelectPlan, previewMode = false, chris
           <div className="flex items-center gap-2 text-slate-300"><ShieldCheck className="h-4 w-4 text-[#ff9e4c]" /> Pago en línea mediante la integración con Wompi.</div>
           <p>Los descuentos semestral y anual se calculan sobre el precio mensual seleccionado. Los envíos de WhatsApp requieren que la integración esté disponible y configurada.</p>
         </div>
+        <LifetimeSourcePlan />
       </div>
     </section>
   );
