@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ChevronDown, MessageCircleQuestion } from 'lucide-react';
 import { getPlanLimits } from '@/lib/constants/plans';
+import { LIFETIME_SOURCE_PRICE } from '@/lib/constants/lifetime-source-plan';
 
 export const FAQS = [
   { question: '¿Cómo funcionan los 30 días gratis?', answer: 'Crea tu taller con su nombre y tu número de WhatsApp. Te enviamos un código para activar tu cuenta. No necesitas tarjeta ni esperar una llamada. La prueba Full comienza al crear el taller, dura 30 días y está disponible una vez por taller y celular. Después tú decides si continúas con un plan.' },
@@ -10,7 +11,8 @@ export const FAQS = [
   { question: 'Ya uso Excel y WhatsApp, ¿por qué cambiar?', answer: 'Una hoja de cálculo almacena filas; MotoManager relaciona la moto con su dueño, órdenes, diagnóstico, servicios e historial. Así reduces las búsquedas entre archivos y conversaciones separadas.' },
   { question: '¿Mi equipo necesita conocimientos técnicos?', answer: 'El sistema se organiza por tareas cotidianas como recibir una motocicleta, registrar una orden y consultar su estado. Puedes explorar primero la demostración y evaluar si encaja con la forma de trabajar de tu equipo.' },
 
-  { question: '¿Necesito instalar un programa?', answer: 'No. MotoManager funciona desde el navegador de tu computador, tableta o celular. Solo necesitas acceso a internet y tu cuenta.' },
+  { question: '¿Necesito instalar un programa?', answer: 'Los planes por suscripción funcionan desde el navegador de tu computador, tableta o celular: solo necesitas internet y tu cuenta. Si eliges el plan Vitalicio, coordinamos el montaje desde cero de tu propia instalación.' },
+  { question: '¿Qué incluye el plan Vitalicio?', answer: `Tiene un valor de ${LIFETIME_SOURCE_PRICE} COP, en un pago único a través de Wompi. Incluye el código fuente completo de MotoManager, todos los módulos del producto y el montaje desde cero de una instalación independiente para tu operación. Después de confirmar el pago, coordinamos contigo la entrega del código y los detalles del montaje.` },
   { question: '¿Qué incluye cada plan?', answer: 'Básico cubre el registro de clientes, motos, órdenes, inventario y ventas con límites de uso. Pro añade agenda, técnicos y herramientas de contabilidad. Full amplía límites, permisos y paneles. La tabla de planes detalla las capacidades aplicadas por el sistema.' },
   { question: '¿Cuántos usuarios puedo registrar?', answer: `Según los límites de equipos implementados actualmente: Básico permite ${getPlanLimits('basic').users_limit} usuarios, Pro ${getPlanLimits('pro').users_limit} y Full no tiene un límite de usuarios por plan.` },
   { question: '¿Cómo funcionan los avisos por WhatsApp?', answer: `La cuota mensual que aplica el sistema es de ${getPlanLimits('basic').whatsapp_limit} para Básico y ${getPlanLimits('pro').whatsapp_limit} para Pro. Full no tiene tope mensual de plan. El envío efectivo depende de la configuración del proveedor y de sus políticas.` },

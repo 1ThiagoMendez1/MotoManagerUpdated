@@ -22,6 +22,8 @@ interface Payment {
     name: string;
   } | null;
   owner?: string;
+  contact_email?: string;
+  contact_phone?: string;
 }
 
 interface PaymentsTabProps {
@@ -94,6 +96,7 @@ export default function PaymentsTab({
         (p) =>
           p.workshop?.name?.toLowerCase().includes(q) ||
           p.owner?.toLowerCase().includes(q) ||
+          p.id.toLowerCase().includes(q) || p.contact_email?.toLowerCase().includes(q) || p.contact_phone?.includes(q) ||
           p.wompi_transaction_id?.toLowerCase().includes(q)
       );
     }
@@ -270,13 +273,16 @@ export default function PaymentsTab({
                         <p className="text-sm font-medium text-foreground dark:text-white truncate">
                           {payment.workshop?.name || 'Sin taller'}
                           {payment.plan && <span className="mt-1 block text-xs font-normal text-muted-foreground">
-                            Plan {({ basic: 'Básico', pro: 'Pro', full: 'Full' } as Record<string,string>)[payment.plan] || payment.plan}
-                            {' · '}{({ monthly: '1 mes', biannual: '6 meses', yearly: '12 meses' } as Record<string,string>)[payment.cycle || ''] || payment.cycle}
+                            Plan {({ basic: 'Básico', pro: 'Pro', full: 'Full', 'lifetime-source': 'Vitalicio' } as Record<string,string>)[payment.plan] || payment.plan}
+                            {' · '}{({ monthly: '1 mes', biannual: '6 meses', yearly: '12 meses', once: 'Pago único' } as Record<string,string>)[payment.cycle || ''] || payment.cycle}
                           </span>}
                         </p>
                         <p className="text-xs text-muted-foreground dark:text-white/40 truncate">
                           {payment.owner || '—'}
                         </p>
+                        {payment.contact_email && <a href={'mailto:' + payment.contact_email} className="mt-1 block break-all text-xs text-blue-500">{payment.contact_email}</a>}
+                        {payment.contact_phone && <a href={'tel:+' + payment.contact_phone} className="mt-1 block text-xs text-blue-500">+{payment.contact_phone}</a>}
+                        {payment.plan === 'lifetime-source' && payment.status === 'APPROVED' && <p className="mt-2 text-xs font-medium text-amber-600 dark:text-amber-300">Código fuente y montaje por coordinar</p>}
                       </div>
                     </div>
 
@@ -284,7 +290,7 @@ export default function PaymentsTab({
                     <div className="flex items-center md:block">
                       <span className="text-xs text-muted-foreground dark:text-white/30 md:hidden mr-2">ID:</span>
                       <p className="text-xs font-mono text-muted-foreground dark:text-white/50 truncate group-hover:text-foreground dark:group-hover:text-white/70 transition-colors">
-                        {payment.wompi_transaction_id || '—'}
+                        {payment.wompi_transaction_id || payment.id}
                       </p>
                     </div>
 

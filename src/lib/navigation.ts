@@ -25,6 +25,7 @@ const SYSTEM_ROUTES = new Set([
   'login',
   'register-workshop',
   'prueba-gratis',
+  'compra-vitalicio',
   'change-password',
   'no-workshop',
   'tenant-select',

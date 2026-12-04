@@ -5,6 +5,8 @@ import { sendDirectSalePaidNotification, sendServiceSaleNotification, checkAndUp
 import { subscriptionReferencePattern, validWompiEvent } from '@/lib/payments/wompi-protocol';
 import { fetchWompiTransaction, wompiConfig } from '@/lib/payments/wompi-config';
 import { applySubscriptionTransaction } from '@/lib/payments/subscription-checkout';
+import { lifetimeReferencePattern } from '@/lib/payments/lifetime-shared';
+import { applyLifetimeTransaction } from '@/lib/payments/lifetime-checkout';
 import { revalidatePath } from 'next/cache';
 
 export const dynamic = 'force-dynamic';
@@ -53,6 +55,14 @@ export async function POST(req: Request) {
 
     if (!reference) {
       return NextResponse.json({ error: 'No reference found in transaction' }, { status: 400 });
+    }
+
+    if (lifetimeReferencePattern.test(reference)) {
+      if (!eventsSecret) return NextResponse.json({ error: 'La recepción de pagos no está configurada.' }, { status: 503 });
+      const verified = await fetchWompiTransaction(transaction.id);
+      if (verified.reference !== reference) return NextResponse.json({ error: 'Referencia inválida' }, { status: 400 });
+      const receipt = await applyLifetimeTransaction(verified);
+      return NextResponse.json({ success: true, status: receipt.status, reference: receipt.reference });
     }
 
     if (subscriptionReferencePattern.test(reference)) {
