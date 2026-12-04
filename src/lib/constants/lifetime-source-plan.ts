@@ -3,8 +3,8 @@
 export const LIFETIME_SOURCE_PLAN = {
   id: 'lifetime-source',
   name: 'Vitalicio',
-  price: 25_000_000,
-  amountInCents: 2_500_000_000,
+  price: 10_000_000,
+  amountInCents: 1_000_000_000,
   currency: 'COP',
   benefits: [
     'Código fuente completo de MotoManager',

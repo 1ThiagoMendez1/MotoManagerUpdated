@@ -57,6 +57,7 @@ async function main() {
       CREATE SCHEMA motomanager_private; GRANT USAGE ON SCHEMA motomanager_private TO service_role;
       CREATE TABLE public.organizations(id text,settings jsonb); INSERT INTO public.organizations VALUES('untouched','{"plan":"basic","isTrial":true}');`);
     await db.exec(await readFile(new URL('../supabase/migrations/20261204190021_lifetime_source_checkout.sql', import.meta.url), 'utf8'));
+    await db.exec(await readFile(new URL('../supabase/migrations/20261204194749_lifetime_source_price_10m.sql', import.meta.url), 'utf8'));
     const { GET, POST } = await import('../src/app/api/lifetime/checkout/route');
     assert.equal((await POST(postRequest(buyer, '', 'https://attacker.test'))).status, 403);
     assert.equal((await POST(postRequest({ ...buyer, amountInCents: 1 }))).status, 400);
@@ -66,9 +67,9 @@ async function main() {
     const cookie = LIFETIME_CHECKOUT_COOKIE + '=' + token;
     assert.match(created.headers.get('set-cookie')!, /HttpOnly/); assert.match(created.headers.get('set-cookie')!, /Secure/); assert.match(created.headers.get('set-cookie')!, /SameSite=lax/i);
     assert.match(created.headers.get('cache-control')!, /no-store/);
-    assert.equal(result.checkout.amountInCents, 2_500_000_000); assert.equal(result.receipt.amount, 25_000_000);
+    assert.equal(result.checkout.amountInCents, 1_000_000_000); assert.equal(result.receipt.amount, 10_000_000);
     assert.equal(result.checkout.customerEmail, buyer.email);
-    assert.equal(result.checkout.signature, createHash('sha256').update(result.checkout.reference + '2500000000COPtest_integrity_lifetime_fixture').digest('hex'));
+    assert.equal(result.checkout.signature, createHash('sha256').update(result.checkout.reference + '1000000000COPtest_integrity_lifetime_fixture').digest('hex'));
     assert.equal(result.checkout.redirectUrl, origin + '/compra-vitalicio?reference=' + result.receipt.reference);
     assert.doesNotMatch(JSON.stringify(result), /prv_test|test_integrity|test_events|browser_hash|request_hash/);
     const reference = result.receipt.reference;
@@ -76,7 +77,7 @@ async function main() {
     assert.equal((await GET(lookup(reference, ''))).status, 404);
     assert.equal((await GET(lookup(reference, LIFETIME_CHECKOUT_COOKIE + '=' + 'b'.repeat(43)))).status, 404);
     assert.equal(providerReads, 0);
-    const tx = { id: 'fixture-lifetime-transaction', reference, status: 'PENDING', amount_in_cents: 2_500_000_000, currency: 'COP', customer_email: buyer.email, payment_method_type: 'PSE' };
+    const tx = { id: 'fixture-lifetime-transaction', reference, status: 'PENDING', amount_in_cents: 1_000_000_000, currency: 'COP', customer_email: buyer.email, payment_method_type: 'PSE' };
     transactions.set(tx.id, tx);
     const pending = await GET(lookup(reference, cookie, tx.id)); assert.equal(pending.status, 200);
     assert.equal((await pending.json()).receipt.status, 'PENDING'); assert.equal(providerReads, 1);
@@ -93,7 +94,7 @@ async function main() {
     assert.equal((await (await webhook(eventRequest(event(approved)))).json()).status, 'APPROVED');
     const stored = (await db.query<any>('SELECT * FROM motomanager_private.lifetime_source_checkouts')).rows[0];
     assert.ok(stored.paid_at); const stamp = stored.paid_at.toISOString();
-    assert.equal(Number(stored.amount_in_cents), 2_500_000_000); assert.notEqual(stored.browser_hash, token);
+    assert.equal(Number(stored.amount_in_cents), 1_000_000_000); assert.notEqual(stored.browser_hash, token);
     assert.equal((await webhook(eventRequest(event(approved)))).status, 200);
     const receipt = await (await GET(lookup(reference, cookie, tx.id))).json();
     assert.equal(receipt.receipt.status, 'APPROVED'); assert.equal(receipt.receipt.fulfillment, 'awaiting_setup');
@@ -111,7 +112,7 @@ async function main() {
     } } as any;
     try {
       const { openWompiCheckout } = await import('../src/lib/payments/wompi-checkout');
-      openWompiCheckout(result.checkout); assert.equal(parameters['amount-in-cents'], '2500000000'); assert.equal(parameters.currency, 'COP'); assert.equal(submitted, true);
+      openWompiCheckout(result.checkout); assert.equal(parameters['amount-in-cents'], '1000000000'); assert.equal(parameters.currency, 'COP'); assert.equal(submitted, true);
     } finally { globalThis.document = previousDocument; }
     console.log('LIFETIME_CHECKOUT_PROTOCOL_OK');
   } finally { await db.close(); }

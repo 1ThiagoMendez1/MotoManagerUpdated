@@ -1,6 +1,6 @@
 # Plan Vitalicio: código fuente y montaje
 
-El producto Vitalicio cuesta **$25.000.000 COP en un pago único**. Incluye el
+El producto Vitalicio cuesta **$10.000.000 COP en un pago único**. Incluye el
 código fuente completo, los módulos del producto y el montaje desde cero de
 una instalación independiente para la operación del comprador.
 
@@ -15,7 +15,7 @@ suscripciones alojadas ni se modifica el plan de ningún taller existente.
   teléfono y empresa opcional; consentimiento para gestionar compra/montaje.
 - `POST /api/lifetime/checkout`: origen canónico, JSON limitado a 4 KiB,
   validación estricta, referencia aleatoria y cotización privada inmutable.
-  Importe fijado por el servidor: **2.500.000.000 centavos**, guardado como
+  Importe fijado por el servidor: **1.000.000.000 centavos**, guardado como
   `bigint` y sin conversiones de 32 bits. El cliente no puede enviar un precio.
 - Checkout web de Wompi con firma de integridad, moneda COP, correo de la compra
   y retorno a `/compra-vitalicio?reference=...`. Wompi añade la transacción.
@@ -54,3 +54,5 @@ Verificación: pruebas con la migración real en PostgreSQL desechable, API y
 webhook con HTTP interceptado, recibos de dos navegadores, firmas/importes
 incorrectos, aprobación/reintentos y serialización del importe en el checkout.
 Esas pruebas no generan pagos ni mensajes reales.
+
+Cambio de precio: aplicar `20261204194749_lifetime_source_price_10m.sql`. Las nuevas cotizaciones usan $10.000.000 COP; las anteriores conservan su valor y su confirmación de pago. No se reutiliza una cotización de $25.000.000 para una compra nueva.
